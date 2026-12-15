@@ -9,9 +9,9 @@ const MOODS = [
   { id: 'worry', emo: '🤔', label: '고민', tint: '#fff2cc' },
   { id: 'anxious', emo: '😟', label: '불안', tint: '#e8e4ff' },
   { id: 'sad', emo: '😢', label: '우울', tint: '#dde9ff' },
-  { id: 'angry', emo: '😤', label: '짜증', tint: '#ffe1dc' },
-  { id: 'excited', emo: '✨', label: '설렘', tint: '#ffe3f1' },
-  { id: 'happy', emo: '😊', label: '좋음', tint: '#e0f6e6' },
+  { id: 'angry', emo: '😤', label: '짜증', tint: '#ffdcc4' }, // 좋음(분홍)과 헷갈리지 않게 주황빛
+  { id: 'excited', emo: '✨', label: '설렘', tint: '#ffd3e8' }, // 좋은 기분은 분홍빛 (설렘: 조금 더 진한 분홍)
+  { id: 'happy', emo: '😊', label: '좋음', tint: '#ffe2ea' }, // 좋음: 복숭아빛 연분홍
 ]
 const moodOf = (id) => MOODS.find((m) => m.id === id) || MOODS[0]
 
