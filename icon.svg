@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2b5a"/>
+      <stop offset="0.55" stop-color="#5a4b8c"/>
+      <stop offset="1" stop-color="#c98aa6"/>
+    </linearGradient>
+    <linearGradient id="cl" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="358">
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ddd8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="118" cy="116" r="5" fill="#fff" opacity=".7"/>
+  <circle cx="400" cy="96" r="4" fill="#fff" opacity=".6"/>
+  <circle cx="430" cy="190" r="3" fill="#fff" opacity=".5"/>
+  <g fill="url(#cl)">
+    <rect x="96" y="226" width="320" height="130" rx="54"/>
+    <circle cx="232" cy="222" r="84"/>
+    <circle cx="330" cy="246" r="62"/>
+    <circle cx="156" cy="262" r="52"/>
+    <circle cx="146" cy="318" r="40"/>
+    <circle cx="372" cy="322" r="36"/>
+  </g>
+</svg>

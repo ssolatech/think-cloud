@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#2a2b5a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="띵클" />
+    <title>띵클</title>
+    <script type="module" crossorigin src="./assets/index-DO3W-U9H.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BuTrB94y.css">
+  </head>
+  <body>
+    <main id="sky">
+      <header class="top">
+        <h1 class="logo"><span class="logo-ko">띵클</span><span class="logo-en">Think Cloud</span></h1>
+        <div class="count" id="count">블랙홀로 보낸 생각 <b id="countNum">0</b>개</div>
+      </header>
+
+      <div class="meteors" id="meteors" aria-hidden="true"></div>
+      <div class="gloom" id="gloom"></div>
+      <div id="clouds"></div>
+
+      <div class="nudge" id="nudge" hidden>
+        <div>
+          <b>머리가 복잡하신가요?</b>
+          <span>생각이 <em id="nudgeNum">0</em>개나 떠 있어요. 정리된 것부터 하나씩 보내 볼까요?</span>
+        </div>
+        <button class="x" id="nudgeClose" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <p class="empty" id="empty" hidden>머릿속에 떠오른 생각을 적어서<br />하늘에 띄워 보세요</p>
+
+      <div class="toss" aria-hidden="true">
+        <span>생각 버리기</span>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8 C 24 6, 40 10, 42 22 C 44 34, 28 36, 28 27 C 28 18, 44 18, 50 28 C 55 36, 56 44, 55 54" stroke-dasharray="4 5" />
+          <path d="M48 47 L 55 55 L 61 46" />
+        </svg>
+      </div>
+
+      <div class="hole" id="hole" role="button" aria-label="블랙홀 (꾹 누르면 모두 버리기)">
+        <div class="hole-ring"></div>
+        <div class="vortex" id="vortex"></div>
+        <div class="hole-core"></div>
+      </div>
+
+      <button class="add" id="addBtn" type="button"><span>+</span> 생각 띄우기</button>
+    </main>
+
+    <!-- 생각 쓰기 -->
+    <div class="sheet-wrap" id="writeSheet" hidden>
+      <div class="backdrop" data-close></div>
+      <form class="sheet" id="writeForm" autocomplete="off">
+        <div class="sheet-head">
+          <span class="when" id="writeWhen"></span>
+          <button class="x" type="button" data-close aria-label="닫기">✕</button>
+        </div>
+        <textarea id="writeText" maxlength="200" rows="4" placeholder="지금 무슨 생각을 하고 있나요?"></textarea>
+        <div class="len"><span id="writeLen">0</span>/200</div>
+        <div class="label">그때 기분</div>
+        <div class="moods" id="moods"></div>
+        <button class="primary" id="writeSubmit" type="submit" disabled>하늘에 띄우기</button>
+      </form>
+    </div>
+
+    <!-- 생각 자세히 보기 -->
+    <div class="sheet-wrap" id="viewSheet" hidden>
+      <div class="backdrop" data-close></div>
+      <div class="sheet">
+        <div class="sheet-head">
+          <span class="badge" id="viewMood"></span>
+          <button class="x" type="button" data-close aria-label="닫기">✕</button>
+        </div>
+        <div class="when" id="viewWhen"></div>
+        <p class="view-text" id="viewText"></p>
+        <div class="age" id="viewAge"></div>
+        <div class="row">
+          <button class="ghost" type="button" data-close>그대로 두기</button>
+          <button class="danger" type="button" id="viewDiscard">블랙홀로 보내기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모두 버리기 -->
+    <div class="sheet-wrap" id="allSheet" hidden>
+      <div class="backdrop" data-close></div>
+      <div class="sheet all-sheet">
+        <div class="all-hole" aria-hidden="true"></div>
+        <h2>이제 모두 정리가 되셨나요?</h2>
+        <p>떠 있는 생각 <b id="allNum">0</b>개를 모두 블랙홀로 보내요.<br />보낸 생각은 다시 볼 수 없어요.</p>
+        <div class="row">
+          <button class="ghost" type="button" data-close>아직이요</button>
+          <button class="danger" type="button" id="allGo">정리됐어</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
