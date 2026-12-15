@@ -108,20 +108,26 @@ function renderEmpty() {
   $('empty').hidden = state.thoughts.length > 0
 }
 
-// 구름이 많을수록 하늘이 조금씩 어두워지고, 많으면 안내 띠를 띄운다.
-// 안내 띠는 앱을 열 때와, 생각을 더해서 8·12·16…개가 될 때 나온다.
-function renderClutter(added) {
+// 구름이 많을수록 하늘이 조금씩 어두워지고, 8개 이상이면 안내 띠를 띄운다.
+// ✕로 닫으면 개수가 8개 아래로 줄어들 때까지 닫힌 채로 둔다(앱을 다시 열어도). 다시 8개가 되면 또 띄운다.
+const NUDGE_OFF = KEY + ':nudge-off'
+function renderClutter() {
   const n = state.thoughts.length
   $('gloom').style.opacity = String(Math.min(1, Math.max(0, (n - 4) / 10)))
   const nudge = $('nudge')
-  if (n < CLUTTER) nudge.hidden = true
-  else if (added === undefined || (added && (n - CLUTTER) % 4 === 0)) {
+  if (n < CLUTTER) {
+    nudge.hidden = true
+    localStorage.removeItem(NUDGE_OFF)
+  } else if (localStorage.getItem(NUDGE_OFF)) nudge.hidden = true
+  else {
     $('nudgeNum').textContent = n
-    nudge.hidden = false
-    nudge.classList.remove('pop')
-    void nudge.offsetWidth
-    nudge.classList.add('pop')
-  } else if (!nudge.hidden) $('nudgeNum').textContent = n
+    if (nudge.hidden) {
+      nudge.hidden = false
+      nudge.classList.remove('pop')
+      void nudge.offsetWidth
+      nudge.classList.add('pop')
+    }
+  }
   renderEmpty()
 }
 
@@ -568,7 +574,7 @@ function discard(id, drag, motes = 16) {
   state.discarded += 1
   save()
   renderCount(true)
-  renderClutter(false)
+  renderClutter()
 }
 
 // ---------- 모두 버리기: 블랙홀을 꾹 누르면 ----------
@@ -718,7 +724,7 @@ $('writeForm').addEventListener('submit', (e) => {
   closeSheet(writeSheet)
   writeText.blur()
   makeCloud(t, true)
-  renderClutter(true)
+  renderClutter()
 })
 
 // 자세히 보기
@@ -838,6 +844,7 @@ renderCount(false)
 renderClutter()
 $('nudgeClose').addEventListener('click', () => {
   $('nudge').hidden = true
+  localStorage.setItem(NUDGE_OFF, '1')
   renderEmpty()
 })
 requestAnimationFrame(tick)
