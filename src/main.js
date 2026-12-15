@@ -10,6 +10,7 @@ const MOODS = [
   { id: 'anxious', emo: '😟', label: '불안', tint: '#e8e4ff' },
   { id: 'sad', emo: '😢', label: '우울', tint: '#dde9ff' },
   { id: 'angry', emo: '😤', label: '짜증', tint: '#ffdcc4' }, // 좋음(분홍)과 헷갈리지 않게 주황빛
+  { id: 'rage', emo: '😡', label: '분노', tint: '#ff9a8f', ink: '#3d0d0d', sub: '#86302b' }, // 울그락불그락 빨강 — 좋음 분홍보다 확실히 진하고 붉게
   // 좋은 기분(good)은 분홍빛이고, 오래될수록 먹구름 대신 더 분홍빛으로 빛나고 반짝이다가 무지개가 뜬다
   { id: 'excited', emo: '✨', label: '설렘', tint: '#ffd3e8', good: true },
   { id: 'happy', emo: '😊', label: '좋음', tint: '#ffe2ea', good: true },
@@ -147,6 +148,7 @@ function makeCloud(t, spawn) {
   const el = document.createElement('div')
   el.className = 'cloud'
   el.style.setProperty('--tint', m.tint)
+  if (m.ink) { el.style.setProperty('--ink', m.ink); el.style.setProperty('--sub', m.sub) } // 진한 구름은 글자도 진하게
   el.innerHTML = '<svg class="rainbow" viewBox="0 0 100 52" aria-hidden="true"><path d="M6 52a44 44 0 0 1 88 0" stroke="#ffb3c7"/><path d="M12 52a38 38 0 0 1 76 0" stroke="#ffd9a8"/><path d="M18 52a32 32 0 0 1 64 0" stroke="#fff3b0"/><path d="M24 52a26 26 0 0 1 52 0" stroke="#c8f0c4"/><path d="M30 52a20 20 0 0 1 40 0" stroke="#bfe3ff"/><path d="M36 52a14 14 0 0 1 28 0" stroke="#d9c8ff"/></svg><svg class="shape" aria-hidden="true"></svg><div class="rain"><i></i><i></i><i></i></div><div class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div><div class="txt"></div><div class="meta"><span class="emo"></span><span class="ago"></span></div>'
   el.querySelector('.txt').textContent = t.text
   el.querySelector('.emo').textContent = m.emo

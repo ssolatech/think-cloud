@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   position: relative;
   font-size: 13.5px;
   line-height: 1.4;
-  color: #2b2a3d;
+  color: var(--ink, #2b2a3d);
   display: -webkit-box;
   -webkit-line-clamp: 8;
   -webkit-box-orient: vertical;
@@ -142,7 +142,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   margin-top: 3px;
   font-size: 10.5px;
   line-height: 1;
-  color: #7a7690;
+  color: var(--sub, #7a7690);
 }
 .cloud .emo { font-size: 12px; }
 
