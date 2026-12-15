@@ -118,7 +118,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   top: 0;
   overflow: visible;
   /* 묵을수록(--age 0→1) 먹구름 색으로 섞인다 */
-  --body: color-mix(in srgb, #3e3a55 calc(var(--age, 0) * 82%), color-mix(in srgb, #dcdbe4 calc(var(--gray, 0) * 100%), var(--tint, #fff)));
+  /* 묵은 기분은 회색→먹구름, 좋은 기분(--bloom)은 점점 더 진한 분홍 */
+  --body: color-mix(in srgb, #3e3a55 calc(var(--age, 0) * 82%), color-mix(in srgb, #dcdbe4 calc(var(--gray, 0) * 100%), color-mix(in srgb, #ff9cc6 calc(var(--bloom, 0) * 34%), var(--tint, #fff))));
   /* 아래쪽 그늘 색: 몸통 색에 보랏빛을 조금 섞는다 */
   --shade: color-mix(in srgb, #7d74bd 24%, var(--body));
 }
@@ -144,6 +145,42 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   color: #7a7690;
 }
 .cloud .emo { font-size: 12px; }
+
+/* 좋은 구름: 빛, 반짝이, 무지개 */
+.cloud.glow { filter: drop-shadow(0 6px 14px rgba(30, 20, 70, 0.22)) drop-shadow(0 0 14px rgba(255, 160, 205, 0.6)); }
+.sparkles { position: absolute; inset: 0; pointer-events: none; display: none; }
+.cloud.sparkly .sparkles { display: block; }
+.sparkles i {
+  position: absolute;
+  font-style: normal;
+  color: #fff6c8;
+  text-shadow: 0 0 6px rgba(255, 220, 150, 0.9);
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.sparkles i:nth-child(1) { left: -2%; top: 14%; font-size: 18px; }
+.sparkles i:nth-child(2) { right: -3%; top: 26%; font-size: 13px; animation-delay: 0.6s; }
+.sparkles i:nth-child(3) { right: 8%; bottom: -10%; font-size: 16px; animation-delay: 1.2s; }
+.sparkles i:nth-child(4) { left: 10%; bottom: -8%; font-size: 12px; animation-delay: 1.8s; }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+}
+.rainbow {
+  position: absolute;
+  /* 양 끝이 구름 몸통 뒤로 숨도록 구름 폭 안쪽에 두고 위로 띄운다 */
+  left: 9%;
+  width: 82%;
+  top: -40%;
+  z-index: -1; /* 구름 뒤에서 위로 걸친다 */
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: translateY(8px) scale(0.9);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  pointer-events: none;
+}
+.cloud.rainbow-on .rainbow { opacity: 0.85; transform: none; }
 
 /* 먹구름 */
 .cloud.stale { filter: drop-shadow(0 8px 16px rgba(10, 5, 30, 0.45)); }

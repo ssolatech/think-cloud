@@ -10,8 +10,9 @@ const MOODS = [
   { id: 'anxious', emo: '😟', label: '불안', tint: '#e8e4ff' },
   { id: 'sad', emo: '😢', label: '우울', tint: '#dde9ff' },
   { id: 'angry', emo: '😤', label: '짜증', tint: '#ffdcc4' }, // 좋음(분홍)과 헷갈리지 않게 주황빛
-  { id: 'excited', emo: '✨', label: '설렘', tint: '#ffd3e8' }, // 좋은 기분은 분홍빛 (설렘: 조금 더 진한 분홍)
-  { id: 'happy', emo: '😊', label: '좋음', tint: '#ffe2ea' }, // 좋음: 복숭아빛 연분홍
+  // 좋은 기분(good)은 분홍빛이고, 오래될수록 먹구름 대신 더 분홍빛으로 빛나고 반짝이다가 무지개가 뜬다
+  { id: 'excited', emo: '✨', label: '설렘', tint: '#ffd3e8', good: true },
+  { id: 'happy', emo: '😊', label: '좋음', tint: '#ffe2ea', good: true },
 ]
 const moodOf = (id) => MOODS.find((m) => m.id === id) || MOODS[0]
 
@@ -128,7 +129,7 @@ function makeCloud(t, spawn) {
   const el = document.createElement('div')
   el.className = 'cloud'
   el.style.setProperty('--tint', m.tint)
-  el.innerHTML = '<svg class="shape" aria-hidden="true"></svg><div class="rain"><i></i><i></i><i></i></div><div class="txt"></div><div class="meta"><span class="emo"></span><span class="ago"></span></div>'
+  el.innerHTML = '<svg class="rainbow" viewBox="0 0 100 52" aria-hidden="true"><path d="M6 52a44 44 0 0 1 88 0" stroke="#ffb3c7"/><path d="M12 52a38 38 0 0 1 76 0" stroke="#ffd9a8"/><path d="M18 52a32 32 0 0 1 64 0" stroke="#fff3b0"/><path d="M24 52a26 26 0 0 1 52 0" stroke="#c8f0c4"/><path d="M30 52a20 20 0 0 1 40 0" stroke="#bfe3ff"/><path d="M36 52a14 14 0 0 1 28 0" stroke="#d9c8ff"/></svg><svg class="shape" aria-hidden="true"></svg><div class="rain"><i></i><i></i><i></i></div><div class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div><div class="txt"></div><div class="meta"><span class="emo"></span><span class="ago"></span></div>'
   el.querySelector('.txt').textContent = t.text
   el.querySelector('.emo').textContent = m.emo
   el.querySelector('.ago').textContent = fmtAge(t.createdAt)
@@ -150,7 +151,9 @@ function makeCloud(t, spawn) {
     heading: Math.random() * Math.PI * 2,
     phase: Math.random() * Math.PI * 2,
     createdAt: t.createdAt,
+    mood: t.mood,
     age: 0,
+    bloom: 0,
     drag: null,
     gone: false,
   }
@@ -165,7 +168,7 @@ function makeCloud(t, spawn) {
     body.x = Math.random() * Math.max(1, b.W - w)
     // 처음 열 때는 묵은 정도에 맞는 높이 근처에서 시작한다
     const range = Math.max(1, b.bottom - b.top - h)
-    body.y = b.top + Math.min(1, Math.max(0, restRatio(body.age) + (Math.random() - 0.5) * 0.35)) * range
+    body.y = b.top + Math.min(1, Math.max(0, restOf(body) + (Math.random() - 0.5) * 0.35)) * range
   }
   bodies.set(t.id, body)
   attachDrag(body)
@@ -248,14 +251,23 @@ function drawShape(el, id) {
 
 // 묵은 정도를 구름 색(CSS --age)과 무게에 반영한다
 function applyAge(o) {
-  o.age = ageOf(o.createdAt)
+  const stage = ageOf(o.createdAt)
+  const good = moodOf(o.mood).good
+  // 좋은 기분: 어두워지지도 가라앉지도 않고(age 0), 대신 bloom이 커진다
+  o.age = good ? 0 : stage
+  o.bloom = good ? stage : 0
   o.el.style.setProperty('--age', o.age.toFixed(3))
   o.el.style.setProperty('--gray', o.age > 0 ? '0.85' : '0') // 하루만 지나도 기분 색을 거의 빼고 회색으로
+  o.el.style.setProperty('--bloom', o.bloom.toFixed(3))
   o.el.classList.toggle('stale', o.age >= 0.7) // 7일 이상: 어두워져서 글자를 밝게
   o.el.classList.toggle('storm', o.age >= 1) // 15일 이상: 빗방울
+  o.el.classList.toggle('glow', o.bloom >= 0.45) // 좋은 기분 3일 이상: 은은하게 빛남
+  o.el.classList.toggle('sparkly', o.bloom >= 0.7) // 7일 이상: 반짝이
+  o.el.classList.toggle('rainbow-on', o.bloom >= 1) // 15일 이상: 무지개
 }
 // 머무르고 싶은 높이(0 = 위, 1 = 아래). 새 생각은 위쪽, 묵은 생각은 아래로 가라앉는다.
-const restRatio = (age) => 0.15 + age * 0.85
+// 좋은 기분은 오래될수록 오히려 위로 둥실 떠오른다.
+const restOf = (o) => (o.bloom > 0 ? 0.15 * (1 - o.bloom) : 0.15 + o.age * 0.85)
 
 // ---------- 소용돌이 ----------
 // 블랙홀 둘레에 안쪽으로 말려 들어가는 나선 팔을 그려 두고, 구름이 다가오거나 버려질 때 돌린다.
@@ -338,7 +350,7 @@ function tick(now) {
     o.vx += (tx - o.vx) * k
     o.vy += (ty - o.vy) * k
     // 제 높이 쪽으로 천천히 끌린다
-    const restY = b.top + restRatio(o.age) * Math.max(1, b.bottom - b.top - o.h)
+    const restY = b.top + restOf(o) * Math.max(1, b.bottom - b.top - o.h)
     o.vy += (restY - o.y) * 0.12 * dt
   }
 
@@ -674,8 +686,12 @@ function openView(id) {
   badge.style.setProperty('--tint', m.tint === '#ffffff' ? '#f4f2fa' : m.tint)
   $('viewWhen').textContent = fmtDate(t.createdAt)
   $('viewText').textContent = t.text
-  $('viewAge').textContent =
-    ageOf(t.createdAt) >= 1
+  const stage = ageOf(t.createdAt)
+  $('viewAge').textContent = m.good
+    ? stage >= 1
+      ? `${fmtAge(t.createdAt)}부터 간직한 좋은 생각이에요. 무지개가 떴어요 🌈`
+      : `${fmtAge(t.createdAt)} 띄운 좋은 생각`
+    : stage >= 1
       ? `${fmtAge(t.createdAt)} 띄운, 오래 묵은 생각이에요. 이제 보내 줘도 괜찮을까요?`
       : `${fmtAge(t.createdAt)} 띄운 생각`
   openSheet(viewSheet)
@@ -694,6 +710,10 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
     ['demo-3', '3일 된 생각 (조금 더 먹구름)', 'anxious', 3.5],
     ['demo-7', '7일 된 생각 (꽤 먹구름)', 'sad', 8],
     ['demo-15', '15일 된 생각 (먹구름, 비가 내려요)', 'angry', 16],
+    ['demo-g1', '1일 된 좋은 생각 (조금 더 분홍)', 'happy', 1.2],
+    ['demo-g3', '3일 된 설렘 (빛나요)', 'excited', 3.5],
+    ['demo-g7', '7일 된 좋은 생각 (반짝반짝)', 'happy', 8],
+    ['demo-g15', '15일 된 설렘 (무지개!)', 'excited', 16],
   ]
   for (const [id, text, mood, d] of samples) {
     if (!state.thoughts.some((t) => t.id === id)) state.thoughts.push({ id, text, mood, createdAt: Date.now() - d * day })
