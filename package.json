@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "build:demo": "vite build --mode demo --outDir ../ssolatech.github.io/projects/think-cloud/prototype --emptyOutDir"
   },
   "devDependencies": {
     "vite": "^8.3.5"

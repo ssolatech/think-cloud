@@ -18,7 +18,9 @@ const moodOf = (id) => MOODS.find((m) => m.id === id) || MOODS[0]
 
 // ---------- 저장 (이 폰에만) ----------
 // 버린 생각은 내용을 남기지 않고 개수(discarded)만 센다.
-const KEY = 'thought-cloud'
+// 체험판(작업물 사이트용 빌드)은 실제 앱과 저장 공간을 나눈다
+const DEMO = Boolean(import.meta.env.VITE_DEMO)
+const KEY = DEMO ? 'thought-cloud-demo' : 'thought-cloud'
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY))
@@ -27,6 +29,22 @@ function load() {
   return { thoughts: [], discarded: 0 }
 }
 const state = load()
+// 체험판을 처음 열면 둘러볼 수 있게 예시 구름을 띄워 둔다(먹구름, 비, 반짝이, 무지개까지)
+if (DEMO && localStorage.getItem(KEY) === null) {
+  const day = 86400000
+  const now = Date.now()
+  state.thoughts = [
+    ['내일 발표 잘할 수 있을까', 'anxious', 0.02],
+    ['점심 뭐 먹지', 'calm', 0.1],
+    ['이직할까 말까 계속 고민된다', 'worry', 3.5],
+    ['그때 그 말은 하지 말걸', 'angry', 8],
+    ['작년에 했던 실수가 아직도 생각난다', 'sad', 16],
+    ['주말에 바다 보러 가고 싶다', 'excited', 8],
+    ['오랜만에 친구랑 실컷 웃었다', 'happy', 16],
+  ].map(([text, mood, d], i) => ({ id: 'ex' + i, text, mood, createdAt: now - d * day }))
+  state.discarded = 12
+  localStorage.setItem(KEY, JSON.stringify(state))
+}
 const save = () => localStorage.setItem(KEY, JSON.stringify(state))
 
 // ---------- 날짜 ----------
@@ -783,7 +801,7 @@ setTimeout(shootStar, 3000 + Math.random() * 4000)
 
 // ---------- 오프라인 (배포판에서만) ----------
 // 서비스 워커를 등록해 인터넷이 없어도 열리게 한다. 새 버전이 배포되면 다시 열 때 자동으로 바뀐다.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && !DEMO && 'serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null)
     if (!reg) return
