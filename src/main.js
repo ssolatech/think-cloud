@@ -557,28 +557,42 @@ const tossLabel = document.querySelector('.toss span')
 let pressTimer = 0
 let tipTimer = 0
 holeEl.addEventListener('contextmenu', (e) => e.preventDefault())
+// 꾹 누르기: 0.65초 넘게 누르면 '준비됨'(진동, 블랙홀이 커진 채 유지).
+// 확인 창은 손을 뗄 때 연다. 누르고 있는 동안 창을 열면, 손을 떼는 순간의 터치가 창 안 버튼(정리됐어)에 닿을 수 있다.
+let charged = false
 holeEl.addEventListener('pointerdown', (e) => {
   e.preventDefault()
+  charged = false
   holeEl.classList.add('charging')
+  clearTimeout(pressTimer)
   pressTimer = setTimeout(() => {
     pressTimer = 0
-    holeEl.classList.remove('charging')
+    charged = true
     if (navigator.vibrate) navigator.vibrate(20)
+  }, 650)
+})
+function resetPress() {
+  clearTimeout(pressTimer)
+  pressTimer = 0
+  charged = false
+  holeEl.classList.remove('charging')
+}
+holeEl.addEventListener('pointerup', () => {
+  const wasCharged = charged
+  const wasPressing = Boolean(pressTimer)
+  resetPress()
+  if (wasCharged) {
     if (state.thoughts.length === 0) return showTip('떠 있는 생각이 없어요')
     $('allNum').textContent = state.thoughts.length
     openSheet(allSheet)
-  }, 650)
+  } else if (wasPressing) {
+    showTip('꾹 누르면 모두 버리기') // 짧게 눌렀을 때는 사용법을 알려 준다
+  }
 })
-const cancelPress = () => {
-  if (!pressTimer) return
-  clearTimeout(pressTimer)
-  pressTimer = 0
-  holeEl.classList.remove('charging')
-  showTip('꾹 누르면 모두 버리기') // 짧게 눌렀을 때는 사용법을 알려 준다
-}
-holeEl.addEventListener('pointerup', cancelPress)
-holeEl.addEventListener('pointerleave', cancelPress)
-holeEl.addEventListener('pointercancel', cancelPress)
+holeEl.addEventListener('pointercancel', resetPress)
+holeEl.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'mouse') resetPress() // 터치는 손을 뗄 때도 leave가 오므로 마우스일 때만
+})
 function showTip(text) {
   clearTimeout(tipTimer)
   tossLabel.textContent = text
@@ -600,8 +614,22 @@ $('allGo').addEventListener('click', () => {
 })
 
 // ---------- 시트 ----------
+// 폰에서는 손을 뗀 뒤 약 0.3초 늦게 click이 한 번 더 온다. 손을 떼는 순간 창을 열면 그 click이
+// 방금 열린 창의 배경(닫기)이나 버튼에 떨어지므로, 창을 연 직후 잠깐은 click을 무시한다.
+let ignoreClicksUntil = 0
+document.addEventListener(
+  'click',
+  (e) => {
+    if (performance.now() < ignoreClicksUntil) {
+      e.stopPropagation()
+      e.preventDefault()
+    }
+  },
+  true,
+)
 function openSheet(el) {
   el.hidden = false
+  ignoreClicksUntil = performance.now() + 450
 }
 function closeSheet(el) {
   el.hidden = true
